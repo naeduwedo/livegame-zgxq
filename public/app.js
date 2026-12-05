@@ -14,6 +14,15 @@ const PIECE_CHAR = {
   K: '帥', A: '仕', B: '相', N: '馬', R: '車', C: '炮', P: '兵',
 };
 
+/* 用户名 + 战绩标识：clark-3-5（3胜5局） */
+function fmtName(u) {
+  const st = (S && S.stats || {})[u];
+  return st ? u + '-' + st.wins + '-' + st.games : u;
+}
+function renderMeName() {
+  if (me) $('meName').textContent = '👤 ' + fmtName(me);
+}
+
 async function api(path, body, method) {
   const r = await fetch(path, {
     method: method || (body ? 'POST' : 'GET'),
@@ -103,7 +112,15 @@ function connect() {
       unread++; updateBadge();
     }
   });
-  es.addEventListener('users', (e) => { S.users = JSON.parse(e.data).users; renderUsers(); renderRole(); });
+  es.addEventListener('users', (e) => {
+    const d = JSON.parse(e.data);
+    S.users = d.users; if (d.stats) S.stats = d.stats;
+    renderUsers(); renderRole();
+  });
+  es.addEventListener('stats', (e) => {
+    S.stats = JSON.parse(e.data).stats;
+    renderUsers(); renderRole(); renderMeName();
+  });
   es.addEventListener('role', (e) => { S.player = JSON.parse(e.data).player; renderRole(); renderUsers(); });
   es.addEventListener('mode', (e) => {
     const d = JSON.parse(e.data);
@@ -118,7 +135,7 @@ function connect() {
 }
 
 /* ================= 渲染 ================= */
-function renderAll() { renderBoard(); renderStatus(); renderRole(); renderUsers(); }
+function renderAll() { renderBoard(); renderStatus(); renderRole(); renderUsers(); renderMeName(); }
 
 /* ================= 棋盘绘制（canvas 标准象棋盘，棋子落交叉点） ================= */
 let CELL = 54, MARGIN = 46;
@@ -342,13 +359,13 @@ function renderRole() {
   const tag = document.createElement('span');
   if (pvp) {
     tag.className = 'badge ' + (mineRed || mineBlack ? 'you' : 'watch');
-    if (mineRed) tag.textContent = '⚔ 玩家对战 · 你是红方 vs 黑方 ' + (S.blackPlayer || '?');
-    else if (mineBlack) tag.textContent = '⚔ 玩家对战 · 你是黑方 vs 红方 ' + (S.player || '?');
-    else tag.textContent = '⚔ 玩家对战 · 红 ' + (S.player || '?') + ' vs 黑 ' + (S.blackPlayer || '?') + ' · 你观战中';
+    if (mineRed) tag.textContent = '⚔ 玩家对战 · 你是红方 vs 黑方 ' + fmtName(S.blackPlayer || '?');
+    else if (mineBlack) tag.textContent = '⚔ 玩家对战 · 你是黑方 vs 红方 ' + fmtName(S.player || '?');
+    else tag.textContent = '⚔ 玩家对战 · 红 ' + fmtName(S.player || '?') + ' vs 黑 ' + fmtName(S.blackPlayer || '?') + ' · 你观战中';
     info.appendChild(tag);
   } else if (S.player) {
     tag.className = 'badge ' + (mineRed ? 'you' : 'watch');
-    tag.textContent = mineRed ? '你是对弈者 · 执红 vs 电脑' : ('对弈者：' + S.player + '（执红 vs 电脑） · 你观战中');
+    tag.textContent = mineRed ? '你是对弈者 · 执红 vs 电脑' : ('对弈者：' + fmtName(S.player) + '（执红 vs 电脑） · 你观战中');
     info.appendChild(tag);
   } else {
     info.textContent = '暂无对弈者';
@@ -383,6 +400,14 @@ function renderUsers() {
     const dot = document.createElement('span'); dot.className = 'dot';
     const name = document.createElement('span'); name.textContent = u;
     li.appendChild(dot); li.appendChild(name);
+    const st = (S.stats || {})[u];
+    if (st) {
+      const badge = document.createElement('span');
+      badge.className = 'u-stats';
+      badge.textContent = '-' + st.wins + '-' + st.games;
+      badge.title = st.wins + ' 胜 / ' + st.games + ' 局';
+      li.appendChild(badge);
+    }
     if ((S.voice || []).includes(u)) {
       const v = document.createElement('span'); v.className = 'voice-tag';
       v.textContent = '🎤';
@@ -419,7 +444,7 @@ function addChat(m) {
     div.textContent = m.text;
   } else {
     const who = document.createElement('span'); who.className = 'who';
-    who.textContent = (m.user || '匿名') + '：';
+    who.textContent = fmtName(m.user || '匿名') + '：';
     div.appendChild(who);
     div.appendChild(document.createTextNode(m.text));
   }
@@ -530,7 +555,7 @@ function bootLog(msg) {
 function enterApp() {
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('meName').textContent = '👤 ' + me;
+  renderMeName();
   initBoardCanvas();
   layoutBoard();
   connect();

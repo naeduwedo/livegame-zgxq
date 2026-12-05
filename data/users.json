@@ -146,5 +146,41 @@
   "UI验证员785": {
     "salt": "e056b33f1ea19be8",
     "hash": "f15c3abeb5680b390b45036d9223bf4fc607e5b5475529d198b934868ff4bd93"
+  },
+  "状态探针947": {
+    "salt": "3a6ed92862fdc5d3",
+    "hash": "bad253d4706c2b14edba84bf6503b3a60b0934f3c0acc3e23551dafd3894c1a7",
+    "wins": 0,
+    "games": 0
+  },
+  "积分红44215": {
+    "salt": "b44a7be28cd5f5ea",
+    "hash": "fa1f55c9af20958c242f09994b3cb616a9c2a2a243daab8a5d3bf945d6c4276c",
+    "wins": 0,
+    "games": 0
+  },
+  "积分黑44215": {
+    "salt": "1c42b56931f88006",
+    "hash": "f8d0b4b8a9e39cf64c68a06f49118287d5c4619ff29337a0748d53badd24a2bb",
+    "wins": 0,
+    "games": 0
+  },
+  "积分红78581": {
+    "salt": "6f44b5efe24b3136",
+    "hash": "32cc9dd7e370385b7ee405f6beb8c8b9080ff96e289c9e4ed8401fda989495b5",
+    "wins": 1,
+    "games": 1
+  },
+  "积分黑78581": {
+    "salt": "2d88dafdd75705cb",
+    "hash": "5fec8439a60b2eeeae8becb2a6cbe54a76218407597f226d474be5c5f0a1e143",
+    "wins": 0,
+    "games": 1
+  },
+  "徽章观察员197": {
+    "salt": "298d927743088ff4",
+    "hash": "39e679bdcb875838f0592f62e4d89b84fe7f1bba69701c2b404c941fe4b669a5",
+    "wins": 0,
+    "games": 0
   }
 }

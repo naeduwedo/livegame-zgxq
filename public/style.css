@@ -90,6 +90,9 @@ aside { flex: 1; min-width: 300px; max-width: 430px; display: flex; flex-directi
 /* ---------- 移动端 tab 栏（桌面隐藏） ---------- */
 #tabBar { display: none; }
 
+/* ---------- 用户战绩标识 ---------- */
+.u-stats { color: #f0d9a8; font-size: 12px; margin-left: 3px; font-weight: bold; }
+
 /* ---------- 语音 ---------- */
 .voice-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .voice-bar button.on { background: #2e7d4f; border-color: #3a9a63; }

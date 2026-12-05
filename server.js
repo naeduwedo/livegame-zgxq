@@ -43,7 +43,7 @@ function broadcastMode() {
 const chat = [];
 
 function pushChat(user, text, sys = false) {
-  const m = { user, text, sys, ts: Date.now() };
+  const m = { user, text, sys, stats: user ? userStats(user) : null, ts: Date.now() };
   chat.push(m);
   if (chat.length > 300) chat.splice(0, chat.length - 300);
   return m;
@@ -63,6 +63,25 @@ function sendTo(username, type, data) {
 }
 const onlineUsers = () => [...new Set([...sseClients].map(c => c.username))];
 
+// ---------- 用户战绩（胜局/参与局） ----------
+function userStats(username) {
+  const u = users[username];
+  return { wins: (u && u.wins) || 0, games: (u && u.games) || 0 };
+}
+function onlineStats() {
+  const s = {};
+  for (const u of onlineUsers()) s[u] = userStats(u);
+  return s;
+}
+function addGameResult(name, won) {
+  if (!name || !users[name]) return;
+  if (typeof users[name].wins !== 'number') users[name].wins = 0;
+  if (typeof users[name].games !== 'number') users[name].games = 0;
+  users[name].games++;
+  if (won) users[name].wins++;
+  saveUsers();
+}
+
 // 语音房间成员（WebRTC 信令中转）
 const voiceEnabled = new Set();
 const voiceMembers = () => [...voiceEnabled].filter(u => onlineUsers().includes(u));
@@ -75,7 +94,7 @@ function boardData() {
   };
 }
 function snapshot(me) {
-  return Object.assign(boardData(), { me, users: onlineUsers(), voice: voiceMembers(), player: state.player, mode: state.mode, blackPlayer: state.blackPlayer, chat: chat.slice(-60) });
+  return Object.assign(boardData(), { me, users: onlineUsers(), stats: onlineStats(), voice: voiceMembers(), player: state.player, mode: state.mode, blackPlayer: state.blackPlayer, chat: chat.slice(-60) });
 }
 
 function finish(winner, reason) {
@@ -83,7 +102,19 @@ function finish(winner, reason) {
   const redLabel = '红方（' + (state.player || '玩家') + '）';
   const blackLabel = state.mode === 'pvp' ? '黑方（' + (state.blackPlayer || '玩家') + '）' : '黑方（电脑）';
   state.result = (winner === 'red' ? redLabel : blackLabel) + '获胜 · ' + reason;
+  // 战绩结算：双方各记 1 参与局，胜方加 1 胜局（电脑不计分）
+  addGameResult(state.player, winner === 'red');
+  if (state.mode === 'pvp') addGameResult(state.blackPlayer, winner === 'black');
   sysMsg('🏁 对局结束：' + state.result);
+  if (state.player && users[state.player]) {
+    const s = userStats(state.player);
+    sysMsg('📊 ' + state.player + ' 战绩更新：' + s.wins + ' 胜 / ' + s.games + ' 局');
+  }
+  if (state.mode === 'pvp' && state.blackPlayer && users[state.blackPlayer]) {
+    const s = userStats(state.blackPlayer);
+    sysMsg('📊 ' + state.blackPlayer + ' 战绩更新：' + s.wins + ' 胜 / ' + s.games + ' 局');
+  }
+  broadcast('stats', { stats: onlineStats() });
   broadcast('board', boardData());
 }
 
@@ -202,14 +233,18 @@ const server = http.createServer(async (req, res) => {
 
     // ---------- 注册 / 登录 ----------
     if (p === '/api/register' && req.method === 'POST') {
-      const { username, password } = await readBody(req);
-      if (typeof username !== 'string' || typeof password !== 'string' ||
+      const body = await readBody(req);
+      const username = String(body.username || '').trim();
+      const password = body.password;
+      if (!username || typeof password !== 'string' ||
           !/^[\w\u4e00-\u9fa5]{2,16}$/.test(username) || password.length < 3) {
         return json(res, 400, { error: '用户名需2-16位（中英文/数字），密码至少3位' });
       }
-      if (users[username]) return json(res, 409, { error: '用户名已存在' });
+      // 用户名唯一性校验（不区分大小写）
+      const dup = Object.keys(users).some(k => k.toLowerCase() === username.toLowerCase());
+      if (dup) return json(res, 409, { error: '用户名已存在（不区分大小写）' });
       const salt = crypto.randomBytes(8).toString('hex');
-      users[username] = { salt, hash: hashPw(password, salt) };
+      users[username] = { salt, hash: hashPw(password, salt), wins: 0, games: 0 };
       saveUsers();
       const token = crypto.randomBytes(16).toString('hex');
       sessions.set(token, username);
@@ -249,13 +284,13 @@ const server = http.createServer(async (req, res) => {
       cancelBlackRelease(username);
       claimRoleIfNeeded(username);
       res.write('event: hello\ndata: ' + JSON.stringify(snapshot(username)) + '\n\n');
-      broadcast('users', { users: onlineUsers() });
+      broadcast('users', { users: onlineUsers(), stats: onlineStats() });
       req.on('close', () => {
         sseClients.delete(client);
         if (voiceEnabled.delete(username)) broadcastVoice();
         if (username === state.player && !state.gameOver) scheduleRoleRelease(username);
         if (username === state.blackPlayer && state.mode === 'pvp') scheduleBlackRelease(username);
-        broadcast('users', { users: onlineUsers() });
+        broadcast('users', { users: onlineUsers(), stats: onlineStats() });
         broadcast('role', { player: state.player });
       });
       return;
