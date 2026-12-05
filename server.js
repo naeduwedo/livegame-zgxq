@@ -29,12 +29,17 @@ const sseClients = new Set();    // { res, username }
 const state = {
   board: XQ.initialBoard(),
   turn: 'red',
-  player: null,        // 当前对弈角色持有者（执红，与电脑对战）
+  player: null,        // 红方对弈者（角色持有者）
+  mode: 'ai',          // 'ai' = 人机 | 'pvp' = 玩家对战
+  blackPlayer: null,   // pvp 模式下的黑方玩家
   gameOver: false,
   result: '',
   moveCount: 0,
   lastMove: null,
 };
+function broadcastMode() {
+  broadcast('mode', { player: state.player, mode: state.mode, blackPlayer: state.blackPlayer });
+}
 const chat = [];
 
 function pushChat(user, text, sys = false) {
@@ -70,12 +75,14 @@ function boardData() {
   };
 }
 function snapshot(me) {
-  return Object.assign(boardData(), { me, users: onlineUsers(), voice: voiceMembers(), player: state.player, chat: chat.slice(-60) });
+  return Object.assign(boardData(), { me, users: onlineUsers(), voice: voiceMembers(), player: state.player, mode: state.mode, blackPlayer: state.blackPlayer, chat: chat.slice(-60) });
 }
 
 function finish(winner, reason) {
   state.gameOver = true;
-  state.result = (winner === 'red' ? '红方（玩家）' : '黑方（电脑）') + '获胜 · ' + reason;
+  const redLabel = '红方（' + (state.player || '玩家') + '）';
+  const blackLabel = state.mode === 'pvp' ? '黑方（' + (state.blackPlayer || '玩家') + '）' : '黑方（电脑）';
+  state.result = (winner === 'red' ? redLabel : blackLabel) + '获胜 · ' + reason;
   sysMsg('🏁 对局结束：' + state.result);
   broadcast('board', boardData());
 }
@@ -92,6 +99,7 @@ function afterMove(sideJustMoved) {
 function aiTurn() {
   if (state.gameOver || state.turn !== 'black') return;
   setTimeout(() => {
+    if (state.gameOver || state.turn !== 'black' || state.mode !== 'ai') return;
     try {
       const mv = XQ.bestMove(state.board, 'black', 3);
       if (!mv) { finish('red', '黑方无棋可走'); return; }
@@ -119,6 +127,25 @@ function cancelRoleRelease(username) {
   const t = roleTimers.get(username);
   if (t) { clearTimeout(t); roleTimers.delete(username); }
 }
+const blackTimers = new Map();
+function cancelBlackRelease(username) {
+  const t = blackTimers.get(username);
+  if (t) { clearTimeout(t); blackTimers.delete(username); }
+}
+function scheduleBlackRelease(username) {
+  cancelBlackRelease(username);
+  blackTimers.set(username, setTimeout(() => {
+    blackTimers.delete(username);
+    if (state.mode !== 'pvp' || state.blackPlayer !== username) return;
+    if ([...sseClients].some(c => c.username === username)) return;   // 已重连
+    state.mode = 'ai';
+    state.blackPlayer = null;
+    sysMsg('🤖 黑方 ' + username + ' 已离开，恢复人机模式');
+    broadcastMode();
+    if (!state.gameOver && state.turn === 'black') aiTurn();
+  }, 6000));
+}
+
 function scheduleRoleRelease(username) {
   cancelRoleRelease(username);
   const t = setTimeout(() => {
@@ -219,6 +246,7 @@ const server = http.createServer(async (req, res) => {
       const client = { res, username };
       sseClients.add(client);
       cancelRoleRelease(username);
+      cancelBlackRelease(username);
       claimRoleIfNeeded(username);
       res.write('event: hello\ndata: ' + JSON.stringify(snapshot(username)) + '\n\n');
       broadcast('users', { users: onlineUsers() });
@@ -226,6 +254,7 @@ const server = http.createServer(async (req, res) => {
         sseClients.delete(client);
         if (voiceEnabled.delete(username)) broadcastVoice();
         if (username === state.player && !state.gameOver) scheduleRoleRelease(username);
+        if (username === state.blackPlayer && state.mode === 'pvp') scheduleBlackRelease(username);
         broadcast('users', { users: onlineUsers() });
         broadcast('role', { player: state.player });
       });
@@ -245,6 +274,44 @@ const server = http.createServer(async (req, res) => {
       if (!username) { json(res, 401, { error: '未登录' }); return null; }
       return { body, username };
     };
+
+    // ---------- 玩家对战（PvP） ----------
+    if (p === '/api/pvp/assign' && req.method === 'POST') {
+      const a = await authed(); if (!a) return;
+      if (state.player !== a.username) return json(res, 403, { error: '只有红方对弈者可以指定对手' });
+      const to = String(a.body.to || '');
+      if (!onlineUsers().includes(to) || to === a.username) return json(res, 400, { error: '目标用户不在线' });
+      state.blackPlayer = to;
+      state.mode = 'pvp';
+      sysMsg('⚔ 玩家对战开启：红方 ' + a.username + ' vs 黑方 ' + to);
+      broadcastMode();
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/pvp/challenge' && req.method === 'POST') {
+      const a = await authed(); if (!a) return;
+      if (!state.player) return json(res, 400, { error: '当前没有红方对弈者' });
+      if (state.player === a.username) return json(res, 400, { error: '你已是红方对弈者' });
+      if (onlineUsers().length < 2) return json(res, 400, { error: '在线用户不足 2 人' });
+      if (state.gameOver) return json(res, 400, { error: '对局已结束，请点「新对局」' });
+      state.blackPlayer = a.username;
+      state.mode = 'pvp';
+      sysMsg('⚔ ' + a.username + ' 请战成功！玩家对战：红方 ' + state.player + ' vs 黑方 ' + a.username);
+      broadcastMode();
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/pvp/tocai' && req.method === 'POST') {
+      const a = await authed(); if (!a) return;
+      if (a.username !== state.player && a.username !== state.blackPlayer) {
+        return json(res, 403, { error: '只有对弈双方可以切换模式' });
+      }
+      if (state.mode === 'ai') return json(res, 400, { error: '当前已是人机模式' });
+      state.mode = 'ai';
+      state.blackPlayer = null;
+      sysMsg('🤖 切换回人机模式：红方 ' + (state.player || '(无)') + ' vs 电脑');
+      broadcastMode();
+      if (!state.gameOver && state.turn === 'black') aiTurn();
+      return json(res, 200, { ok: true });
+    }
 
     // ---------- 语音（WebRTC 信令中转） ----------
     if (p === '/api/voice/join' && req.method === 'POST') {
@@ -301,17 +368,24 @@ const server = http.createServer(async (req, res) => {
       const { from, to } = a.body;
       if (!Array.isArray(from) || !Array.isArray(to)) return json(res, 400, { error: '参数错误' });
       if (state.gameOver) return json(res, 400, { error: '对局已结束，请点「新对局」' });
-      if (state.player !== a.username) return json(res, 403, { error: '只有对弈角色持有者可以走棋' });
-      if (state.turn !== 'red') return json(res, 400, { error: '还没轮到你' });
-      const mv = XQ.legalMoves(state.board, 'red').find(m =>
+      const side = state.turn;
+      if (side === 'red') {
+        if (state.player !== a.username) return json(res, 403, { error: '只有红方对弈者可以走棋' });
+      } else {
+        if (state.mode !== 'pvp' || state.blackPlayer !== a.username) {
+          return json(res, 403, { error: state.mode === 'ai' ? '黑方由电脑执子' : '你不是黑方玩家' });
+        }
+      }
+      const mv = XQ.legalMoves(state.board, side).find(m =>
         m.from[0] === from[0] && m.from[1] === from[1] && m.to[0] === to[0] && m.to[1] === to[1]);
       if (!mv) return json(res, 400, { error: '不符合规则的走法' });
       const name = XQ.moveName(state.board, mv);
       XQ.apply(state.board, mv);
-      state.lastMove = mv; state.moveCount++; state.turn = 'black';
-      sysMsg('🔴 ' + a.username + '：' + name);
+      state.lastMove = mv; state.moveCount++;
+      state.turn = side === 'red' ? 'black' : 'red';
+      sysMsg((side === 'red' ? '🔴 ' : '⚫ ') + a.username + '：' + name);
       broadcast('board', boardData());
-      if (afterMove('red')) aiTurn();
+      if (afterMove(side) && side === 'red' && state.mode === 'ai') aiTurn();
       return json(res, 200, { ok: true });
     }
 
@@ -324,8 +398,14 @@ const server = http.createServer(async (req, res) => {
       state.result = '';
       state.moveCount = 0;
       state.lastMove = null;
-      sysMsg('🆕 ' + a.username + ' 开启了新对局，红方先行');
+      if (state.mode === 'pvp' && (!state.blackPlayer || !onlineUsers().includes(state.blackPlayer))) {
+        state.mode = 'ai';
+        state.blackPlayer = null;
+        sysMsg('🤖 黑方不在线，新对局使用人机模式');
+      }
+      sysMsg('🆕 ' + a.username + ' 开启了新对局，红方先行' + (state.mode === 'pvp' ? '（玩家对战）' : '（人机对战）'));
       broadcast('board', boardData());
+      broadcastMode();
       return json(res, 200, { ok: true });
     }
 

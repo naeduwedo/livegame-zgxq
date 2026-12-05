@@ -122,5 +122,29 @@
   "最终检查438": {
     "salt": "47e00d39935f6f23",
     "hash": "6e9c339eaff2ce124f9ede41f4ed29162c8950e24d2ae879f4a7ea6bf0d62c21"
+  },
+  "PvP红47207": {
+    "salt": "24071ac73f56ab7e",
+    "hash": "c0a905fa965c8888164051b21aef79561d8f1c530103f98390e357d2c19782d6"
+  },
+  "PvP黑47207": {
+    "salt": "4573677ad4292848",
+    "hash": "c0c4deb02cab27359934be04410a80ce59f5715c9c699ad367760626b59f0dd9"
+  },
+  "PvP2红20705": {
+    "salt": "96af9cb5bebd5d1c",
+    "hash": "7220dda33b0406bed66aaadcb86a74fa23d1fd79a13c1dab24617a507f7a8315"
+  },
+  "PvP2黑20705": {
+    "salt": "a8035fb2589fc5d3",
+    "hash": "db7a5af25d8d4ab7ee9da6d1c2387a7972b8dc81972cf83d20e330da5ef34d13"
+  },
+  "PvP2观20705": {
+    "salt": "b152490f22d63d59",
+    "hash": "fa55e685fa35faef218374a7858d25513a75b4d938a4b5c1a439a2d046780f94"
+  },
+  "UI验证员785": {
+    "salt": "e056b33f1ea19be8",
+    "hash": "f15c3abeb5680b390b45036d9223bf4fc607e5b5475529d198b934868ff4bd93"
   }
 }

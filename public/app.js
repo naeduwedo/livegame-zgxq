@@ -105,6 +105,12 @@ function connect() {
   });
   es.addEventListener('users', (e) => { S.users = JSON.parse(e.data).users; renderUsers(); renderRole(); });
   es.addEventListener('role', (e) => { S.player = JSON.parse(e.data).player; renderRole(); renderUsers(); });
+  es.addEventListener('mode', (e) => {
+    const d = JSON.parse(e.data);
+    S.player = d.player; S.mode = d.mode; S.blackPlayer = d.blackPlayer;
+    sel = null; targets = [];
+    renderRole(); renderUsers(); renderStatus(); renderBoard();
+  });
   es.onerror = () => {
     bootLog('SSE error rs=' + (es ? es.readyState : '?'));
     if (es && es.readyState === EventSource.CLOSED) showAuth('登录已失效，请重新登录');
@@ -311,29 +317,48 @@ function renderBoard() {
 
 function renderStatus() {
   if (!S) return;
-  const parts = ['第 ' + S.moveCount + ' 手'];
+  const parts = ['第 ' + S.moveCount + ' 手', S.mode === 'pvp' ? '玩家对战' : '人机对战'];
   if (S.gameOver) parts.push('对局结束：' + S.result);
   else if (S.turn === 'red') parts.push(me === S.player ? '🔴 轮到你走棋（红方）' : '🔴 红方行棋中…');
+  else if (S.mode === 'pvp') parts.push('⚫ 黑方（' + (S.blackPlayer || '?') + '）行棋中…');
   else parts.push('⚫ 电脑（黑方）思考中…');
   $('statusBar').textContent = parts.join(' · ');
+  const side = mySide();
   $('turnHint').textContent = S.gameOver
     ? '点击「新对局」再战一盘'
-    : (me === S.player ? '你是对弈者：点红方棋子，再点绿点落子' : '你正在观战，可转交角色后亲自上场');
+    : (side && S.turn === side
+        ? (side === 'red' ? '你是红方：点红棋子，再点绿点落子' : '你是黑方：点黑棋子，再点绿点落子')
+        : side ? '轮到你对手走棋，请稍候…'
+        : '你正在观战');
 }
 
 function renderRole() {
   if (!S) return;
-  const mine = me === S.player;
+  const pvp = S.mode === 'pvp';
+  const mineRed = me === S.player;
+  const mineBlack = pvp && me === S.blackPlayer;
   const info = $('roleInfo');
   info.innerHTML = '';
-  if (S.player) {
-    const tag = document.createElement('span');
-    tag.className = 'badge ' + (mine ? 'you' : 'watch');
-    tag.textContent = mine ? '你是对弈者 · 执红 vs 电脑' : ('对弈者：' + S.player + '（执红） · 你观战中');
+  const tag = document.createElement('span');
+  if (pvp) {
+    tag.className = 'badge ' + (mineRed || mineBlack ? 'you' : 'watch');
+    if (mineRed) tag.textContent = '⚔ 玩家对战 · 你是红方 vs 黑方 ' + (S.blackPlayer || '?');
+    else if (mineBlack) tag.textContent = '⚔ 玩家对战 · 你是黑方 vs 红方 ' + (S.player || '?');
+    else tag.textContent = '⚔ 玩家对战 · 红 ' + (S.player || '?') + ' vs 黑 ' + (S.blackPlayer || '?') + ' · 你观战中';
+    info.appendChild(tag);
+  } else if (S.player) {
+    tag.className = 'badge ' + (mineRed ? 'you' : 'watch');
+    tag.textContent = mineRed ? '你是对弈者 · 执红 vs 电脑' : ('对弈者：' + S.player + '（执红 vs 电脑） · 你观战中');
     info.appendChild(tag);
   } else {
     info.textContent = '暂无对弈者';
   }
+  // 顶栏 PvP 按钮
+  const users = S.users || [];
+  $('btnPvp').style.display =
+    (!pvp && S.player && me !== S.player && users.length >= 2 && !S.gameOver) ? '' : 'none';
+  $('btnToAi').style.display =
+    (pvp && (mineRed || mineBlack)) ? '' : 'none';
   // 转交下拉框
   const selEl = $('transferTo');
   selEl.innerHTML = '';
@@ -343,7 +368,7 @@ function renderRole() {
     o.value = u; o.textContent = u;
     selEl.appendChild(o);
   }
-  const show = mine && others.length > 0;
+  const show = mineRed && others.length > 0;
   selEl.style.display = show ? '' : 'none';
   $('btnTransfer').style.display = show ? '' : 'none';
 }
@@ -373,6 +398,13 @@ function renderUsers() {
       btn.textContent = '转交';
       btn.onclick = () => doTransfer(u);
       li.appendChild(btn);
+      if (S.mode === 'ai') {
+        const ab = document.createElement('button');
+        ab.textContent = '设对手';
+        ab.title = '指定 ' + u + ' 为黑方，开启玩家对战';
+        ab.onclick = () => doAssign(u);
+        li.appendChild(ab);
+      }
     }
     ul.appendChild(li);
   }
@@ -422,10 +454,16 @@ $('tabBoard').onclick = () => switchTab('board');
 $('tabChat').onclick = () => switchTab('chat');
 
 /* ================= 交互 ================= */
+function mySide() {
+  if (!S) return null;
+  if (me === S.player) return 'red';
+  if (S.mode === 'pvp' && me === S.blackPlayer) return 'black';
+  return null;
+}
 function onCell(r, c) {
   if (!S) return;
-  const isPlayer = me === S.player;
-  const myTurn = isPlayer && S.turn === 'red' && !S.gameOver;
+  const side = mySide();
+  const myTurn = side !== null && S.turn === side && !S.gameOver;
   if (sel) {
     if (myTurn && targets.some(t => t[0] === r && t[1] === c)) {
       const from = sel;
@@ -436,11 +474,14 @@ function onCell(r, c) {
     sel = null; targets = [];
   }
   const p = S.board[r][c];
-  if (myTurn && p && p === p.toUpperCase()) {
-    sel = [r, c];
-    targets = XQ.legalMoves(S.board, 'red')
-      .filter(m => m.from[0] === r && m.from[1] === c)
-      .map(m => m.to);
+  if (myTurn && p) {
+    const pSide = (p === p.toUpperCase()) ? 'red' : 'black';
+    if (pSide === side) {
+      sel = [r, c];
+      targets = XQ.legalMoves(S.board, side)
+        .filter(m => m.from[0] === r && m.from[1] === c)
+        .map(m => m.to);
+    }
   }
   renderBoard();
 }
@@ -459,6 +500,17 @@ $('btnTransfer').onclick = () => { const to = $('transferTo').value; if (to) doT
 
 $('btnNew').onclick = async () => {
   try { await api('/api/newgame', { token }); } catch (e) { toast(e.message); }
+};
+
+async function doAssign(to) {
+  if (!confirm('指定 ' + to + ' 为黑方对手，开启玩家对战？')) return;
+  try { await api('/api/pvp/assign', { token, to }); } catch (e) { toast(e.message); }
+}
+$('btnPvp').onclick = async () => {
+  try { await api('/api/pvp/challenge', { token }); } catch (e) { toast(e.message); }
+};
+$('btnToAi').onclick = async () => {
+  try { await api('/api/pvp/tocai', { token }); } catch (e) { toast(e.message); }
 };
 
 async function sendChat() {
