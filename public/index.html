@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>象棋人机大战直播间</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ======== 登录 / 注册 ======== -->
+<div id="auth" class="hidden">
+  <div class="auth-card">
+    <h1>♟ 象棋人机大战直播间</h1>
+    <p class="sub">注册并登录，进入直播间与网友实时互动。<br>第一位进入直播间的用户获得【对弈角色】，执红与电脑对战，也可随时把角色转交给任何在线用户。</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on">登录</button>
+      <button id="tabReg">注册</button>
+    </div>
+    <input id="au" placeholder="用户名（2-16位，中文/英文/数字）" maxlength="16">
+    <input id="ap" type="password" placeholder="密码（至少3位）">
+    <button id="btnAuth" class="primary">登录</button>
+    <div id="authMsg"></div>
+  </div>
+</div>
+
+<!-- ======== 直播间 ======== -->
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">♟ 象棋人机大战直播间</div>
+    <div id="roleInfo"></div>
+    <div class="hdr-right">
+      <select id="transferTo" title="选择要转交的用户"></select>
+      <button id="btnTransfer">转交角色</button>
+      <button id="btnNew">新对局</button>
+      <span id="meName" class="me"></span>
+      <button id="btnLogout">退出</button>
+    </div>
+  </header>
+  <main data-tab="board">
+    <section id="boardWrap">
+      <div id="statusBar"></div>
+      <div id="boardBox">
+        <canvas id="board"></canvas>
+      </div>
+      <div id="turnHint"></div>
+    </section>
+    <aside>
+      <div class="panel users-panel">
+        <h3>在线用户 <span id="userCount"></span></h3>
+        <ul id="userList"></ul>
+      </div>
+      <div class="panel chat">
+        <h3>聊天室</h3>
+        <div class="voice-bar">
+          <button id="btnVoice">🎤 加入语音</button>
+          <span id="voiceHint">点击加入，与在线网友实时语音</span>
+        </div>
+        <div id="voiceList" class="voice-list"></div>
+        <div id="chatList"></div>
+        <div class="chat-input">
+          <input id="chatText" placeholder="说点什么…（回车发送）" maxlength="200">
+          <button id="btnChat">发送</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <nav id="tabBar">
+    <button id="tabBoard" class="on">♟ 棋盘</button>
+    <button id="tabChat">💬 聊天<span id="chatBadge" class="chat-badge hidden">0</span></button>
+  </nav>
+</div>
+
+<div id="toasts"></div>
+<script src="/engine.js"></script>
+<script src="/app.js"></script>
+<script src="/voice.js"></script>
+</body>
+</html>

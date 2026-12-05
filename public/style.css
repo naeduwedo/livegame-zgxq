@@ -1,0 +1,187 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: linear-gradient(160deg, #1a1d29 0%, #232838 60%, #1c2030 100%);
+  color: #e8e6e0; height: 100vh; display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.hidden { display: none !important; }
+button {
+  background: #3a4157; color: #e8e6e0; border: 1px solid #4a5270;
+  border-radius: 6px; padding: 6px 14px; cursor: pointer; font-size: 13px;
+}
+button:hover { background: #4a5270; }
+button.primary { background: #b02318; border-color: #c93a2e; font-size: 15px; padding: 10px; width: 100%; }
+button.primary:hover { background: #c93a2e; }
+input, select {
+  background: #262b3d; color: #e8e6e0; border: 1px solid #3a4157;
+  border-radius: 6px; padding: 8px 10px; font-size: 14px; outline: none;
+}
+input:focus, select:focus { border-color: #b02318; }
+
+/* ---------- 登录卡片 ---------- */
+#auth { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+.auth-card {
+  width: min(400px, 100%); background: #232838; border: 1px solid #3a4157;
+  border-radius: 14px; padding: 34px 30px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+.auth-card h1 { font-size: 24px; margin-bottom: 10px; color: #f0d9a8; }
+.auth-card .sub { font-size: 13px; color: #9aa0b4; line-height: 1.7; margin-bottom: 20px; }
+.tabs { display: flex; margin-bottom: 16px; border: 1px solid #3a4157; border-radius: 8px; overflow: hidden; }
+.tabs button { flex: 1; border: none; border-radius: 0; background: transparent; padding: 9px; }
+.tabs button.on { background: #b02318; }
+.auth-card input { width: 100%; margin-bottom: 12px; }
+#authMsg { margin-top: 12px; font-size: 13px; color: #ff8a7a; min-height: 18px; }
+
+/* ---------- 直播间容器：撑满 body 的 flex 列 ---------- */
+#app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* ---------- 顶栏 ---------- */
+header {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 12px 20px; background: rgba(20,23,34,.9); border-bottom: 1px solid #333a52;
+  position: sticky; top: 0; z-index: 10;
+}
+.logo { font-size: 18px; font-weight: bold; color: #f0d9a8; }
+#roleInfo { font-size: 13px; color: #9aa0b4; }
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; }
+.badge.you { background: #b02318; color: #fff; }
+.badge.watch { background: #2e3550; color: #aab2d0; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.me { font-size: 13px; color: #f0d9a8; }
+
+/* ---------- 主区域 ---------- */
+main { flex: 1; display: flex; gap: 18px; padding: 12px 20px; align-items: stretch; justify-content: center; overflow: hidden; min-height: 0; }
+#boardWrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#statusBar { font-size: 14px; margin-bottom: 10px; color: #cfd3e0; min-height: 20px; }
+#boardBox { position: relative; width: fit-content; }
+canvas#board {
+  display: block; border-radius: 10px; cursor: pointer;
+  box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#turnHint { margin-top: 10px; font-size: 13px; color: #9aa0b4; min-height: 18px; }
+
+/* ---------- 侧栏 ---------- */
+aside { flex: 1; min-width: 300px; max-width: 430px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.panel { background: #232838; border: 1px solid #333a52; border-radius: 10px; padding: 14px; }
+.panel h3 { font-size: 14px; color: #f0d9a8; margin-bottom: 10px; }
+#userList { list-style: none; }
+#userList li {
+  display: flex; align-items: center; gap: 8px; padding: 5px 4px;
+  font-size: 13px; border-bottom: 1px dashed #2e3550;
+}
+#userList li .dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf7d; }
+#userList li .role-tag { margin-left: auto; font-size: 11px; color: #f0d9a8; }
+#userList li button { padding: 2px 8px; font-size: 12px; }
+
+.panel.chat { display: flex; flex-direction: column; flex: 1; min-height: 180px; }
+#chatList { flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.6; padding-right: 4px; }
+#chatList .msg { margin-bottom: 6px; word-break: break-all; }
+#chatList .msg .who { color: #8fb7ff; font-weight: bold; }
+#chatList .msg.sys { color: #d8b56a; }
+#chatList .msg .t { color: #62687e; font-size: 11px; margin-left: 6px; }
+.chat-input { display: flex; gap: 8px; margin-top: 10px; }
+.chat-input input { flex: 1; }
+
+/* ---------- 移动端 tab 栏（桌面隐藏） ---------- */
+#tabBar { display: none; }
+
+/* ---------- 语音 ---------- */
+.voice-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.voice-bar button.on { background: #2e7d4f; border-color: #3a9a63; }
+#voiceHint { font-size: 12px; color: #9aa0b4; }
+.voice-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.vchip { background: #2e3550; border-radius: 14px; padding: 3px 10px; font-size: 12px; }
+.vchip.you { background: #b02318; color: #fff; }
+.vchip.none { color: #62687e; background: transparent; }
+.voice-tag { font-size: 12px; }
+
+/* ---------- Toast ---------- */
+#toasts { position: fixed; top: 64px; right: 20px; z-index: 99; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: #b02318; color: #fff; padding: 10px 16px; border-radius: 8px;
+  font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.4); animation: fadeIn .2s;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; } }
+
+/* ============ 移动端：棋盘/聊天 全屏 Tab 切换 ============ */
+@media (max-width: 900px) {
+  html, body { height: 100%; }
+  body {
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  #app { height: 100dvh; }
+
+  header {
+    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+    gap: 6px; position: static;
+  }
+  .logo { font-size: 14px; width: 100%; }
+  #roleInfo { order: 3; width: 100%; font-size: 12px; }
+  .hdr-right { margin-left: 0; flex-wrap: wrap; gap: 6px; }
+  .hdr-right button { padding: 6px 10px; font-size: 12px; min-height: 36px; }
+  #transferTo { max-width: 120px; min-height: 36px; font-size: 13px; }
+  .me { display: none; }
+
+  /* main 变成整页容器，棋盘页/聊天页绝对定位铺满 */
+  main { flex: 1; display: block; position: relative; overflow: hidden; padding: 0; min-height: 0; }
+  #boardWrap {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px; gap: 4px;
+  }
+  #statusBar { font-size: 13px; text-align: center; }
+  #turnHint { font-size: 12px; text-align: center; }
+  aside {
+    position: absolute; inset: 0; display: none;
+    flex-direction: column; gap: 8px; padding: 8px;
+    max-width: none; min-width: 0; min-height: 0;
+  }
+  main[data-tab="board"] #boardWrap { display: flex; }
+  main[data-tab="board"] aside { display: none; }
+  main[data-tab="chat"] #boardWrap { display: none; }
+  main[data-tab="chat"] aside { display: flex; }
+
+  .panel { padding: 10px; }
+  .panel.users-panel { flex: none; max-height: 32%; overflow-y: auto; overscroll-behavior: contain; }
+  .panel.chat { flex: 1; min-height: 0; height: auto; }
+  #chatList { overscroll-behavior: contain; }
+  .chat-input { padding-bottom: env(safe-area-inset-bottom); }
+  .chat-input input { font-size: 16px; }   /* 防止 iOS 聚焦自动放大 */
+  .chat-input button { min-height: 42px; padding: 8px 18px; }
+
+  button, input, select { min-height: 38px; }
+  #userList li { padding: 7px 4px; font-size: 14px; }
+  #userList li button { min-height: 34px; padding: 4px 12px; }
+  .voice-bar button { min-height: 40px; }
+  .vchip { font-size: 13px; padding: 5px 12px; }
+
+  #toasts { left: 0; right: 0; align-items: center; top: auto; bottom: 80px; }
+  .toast { max-width: 90vw; text-align: center; }
+
+  .auth-card { padding: 26px 18px; }
+  .auth-card h1 { font-size: 20px; }
+
+  /* 底部 tab 栏 */
+  #tabBar {
+    display: flex; flex: none;
+    background: rgba(20,23,34,.97); border-top: 1px solid #333a52;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #tabBar button {
+    flex: 1; border: none; border-radius: 0; background: transparent;
+    color: #9aa0b4; font-size: 14px; padding: 12px 0; min-height: 52px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  #tabBar button.on { color: #f0d9a8; background: rgba(176,35,24,.18); }
+  .chat-badge {
+    background: #b02318; color: #fff; border-radius: 10px;
+    font-size: 11px; padding: 1px 7px; min-width: 18px; text-align: center;
+  }
+}

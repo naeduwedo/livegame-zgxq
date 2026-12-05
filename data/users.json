@@ -1,0 +1,126 @@
+{
+  "clark": {
+    "salt": "5e552c28ba10ba1d",
+    "hash": "205ba9b5d4bfe571ed9bd2426a6189d756c660191b53967f806c22a6d3567b6f"
+  },
+  "核查员": {
+    "salt": "dea8526f0e03aede",
+    "hash": "eee19e3c7ab1bdca4574cee083a2fadafa9ffbf77fc22e1c934b5b77c9e4a56d"
+  },
+  "棋盘验收": {
+    "salt": "de0ce2b5f16b8628",
+    "hash": "8ed6db1ec0a1ec81c28903b765498a543cb21361756d563cea62f30bb3295c6a"
+  },
+  "满屏测试": {
+    "salt": "910c98474146b8ea",
+    "hash": "1ba2da4482f71afc1266cbdf08412def7f58ab39450c706e7e692b5c1f7a4b93"
+  },
+  "布局测试": {
+    "salt": "d6e8e13a0cf01896",
+    "hash": "ec7df64763a9143564a88e96fa49b623595708b8a8af8955201bdd7658877d0a"
+  },
+  "终验": {
+    "salt": "cf3f6a8aa44c92e2",
+    "hash": "4ab9d731178563c4ecf01ec667e96f96541d45858339661a46f788878f6a3cb9"
+  },
+  "tom": {
+    "salt": "0b082dc6b724546a",
+    "hash": "9b8131be4d0506b805f86d267b48fac7ff4d4b90b23206a33d5ac50413290a65"
+  },
+  "居中检查": {
+    "salt": "8a733a0ad631b7ca",
+    "hash": "03ecdabe96e3bdd2e58abac3c125b105acdff8911e54c804d71adf54678c5aab"
+  },
+  "居中测试2": {
+    "salt": "9e8954a471381f5e",
+    "hash": "325817f50c1f92defcde7d2a3f738aa567bb2942d9df79ce35e46b06a9badd18"
+  },
+  "语音甲39865": {
+    "salt": "0737a4679b9b0bb2",
+    "hash": "a126b331db8b811d96d30eb573d2ec3d88666d7b221da5586adc054c6e24d855"
+  },
+  "语音乙39865": {
+    "salt": "9cf072143029e3e4",
+    "hash": "0bb55acfc7e6fb864912672a4ad23a91cc292f96762e78c751dd24e79d7177ac"
+  },
+  "字段检查": {
+    "salt": "2c79bc9306fa042f",
+    "hash": "0765711dcd8fa4656e8e6322cf1d46874280ed414bc76bb03405160b4f5e8375"
+  },
+  "语音UI检查": {
+    "salt": "3f3c2874336c97ff",
+    "hash": "5504a8b245f0f218b1bfd68aa3c43d591300f56e57d3cfa1a533e7b6f6c58dde"
+  },
+  "语音终检": {
+    "salt": "c9337ede1c2363ea",
+    "hash": "169160af388c443ed28f4c7b1cf1fcdc919a015d8c5e51d2c23e45a4db7f5769"
+  },
+  "旁观核查": {
+    "salt": "e283f945a805dbd5",
+    "hash": "0efb7c58fd633e1b01529dcb4abdcae7b9cb97b1e7143c9fc01973f4f33d8c88"
+  },
+  "手机测试": {
+    "salt": "d1cd6e176b2cd272",
+    "hash": "1eccebae00537ae08359a66ca2b411e698b3510a07496081c15e6036a66c5aef"
+  },
+  "手机测试2": {
+    "salt": "acd0f39aead795e6",
+    "hash": "162ca5cd1012e7590c67dacf43d3dfc93e8e2b2818961eae2a410a87921b17be"
+  },
+  "Tab测试": {
+    "salt": "76637026cea03d66",
+    "hash": "964c4469c14cb0bfa1ad0c37118cd14ced7df16fcef033be3157fc954933de9c"
+  },
+  "诊断用户": {
+    "salt": "b49aeba5867bb384",
+    "hash": "49bb8fde1b6d75631cd95201dfe9f40fc2f7c5332f33c8f68309ebc5b5cb4ad8"
+  },
+  "Tab验证4152": {
+    "salt": "f54d28c6152ed3fe",
+    "hash": "c455eab1605515d394c8bd6c2f8dc1ca833101411385f93ae7325e5601735b08"
+  },
+  "A3790": {
+    "salt": "128b7c5d643d2460",
+    "hash": "657a4310d70ed85e594702cdd11713f81154fc31d85ac0562c6c4db47b5436ac"
+  },
+  "B6058": {
+    "salt": "eaa73c3d6ac3034d",
+    "hash": "b0c8e499b10bbab6212ddcedd4246d32f663d4f4a08f4bf1dc44fe510befa407"
+  },
+  "A28459": {
+    "salt": "a908d1eac2874ca9",
+    "hash": "85018d652e7b40c82026eb041219f8f1c64fdd7b21fdedfab25246159b2e4993"
+  },
+  "B2726": {
+    "salt": "e856310756061d30",
+    "hash": "b657b87eb01bfc4fdf55875f94417d42e82769af157ff0e027a4aa3433830fa2"
+  },
+  "状态检查32": {
+    "salt": "90e9b78030ec5a9f",
+    "hash": "88b4a718a397cae0676b0ec8680a2f305ff210d9b8f06a4999540cc45f45cf0a"
+  },
+  "角T333": {
+    "salt": "bbbe345e921ff807",
+    "hash": "c9ff476d26a3755650048bc0d5c5856d81db1da2220ea455dbf807da08a10f56"
+  },
+  "角U333": {
+    "salt": "fd754f98ee0c4d35",
+    "hash": "5910d8e124a8956cabcf2a7bc5128436145f99338e75a0610ee908ccdd4e3e66"
+  },
+  "角U2333": {
+    "salt": "3d1c0bbfba95df3e",
+    "hash": "c69e1c27fb7b9238d2f0374ee28bb1d870267be6d674974401067b1214fed5ca"
+  },
+  "转U49468": {
+    "salt": "d1e6b5fcb339933a",
+    "hash": "772db89ca416a3711d30ccbbb9af623f6137e349a84c7d6207893cf85709fe82"
+  },
+  "转U249468": {
+    "salt": "6053b661bbbd3f7e",
+    "hash": "b9202d6be4724282ddcc6cd342dfdf8afb68201d680f704817a78953de9cb10f"
+  },
+  "最终检查438": {
+    "salt": "47e00d39935f6f23",
+    "hash": "6e9c339eaff2ce124f9ede41f4ed29162c8950e24d2ae879f4a7ea6bf0d62c21"
+  }
+}
